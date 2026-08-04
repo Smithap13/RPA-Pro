@@ -1,0 +1,125 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <scg:List x:TypeArguments="x:String" Capacity="20">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </scg:List>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Advanced File Organizer" sap2010:WorkflowViewState.IdRef="Sequence_4">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="TargetDirectory" />
+      <Variable x:TypeArguments="s:String[]" Name="FileList" />
+      <Variable x:TypeArguments="x:String" Name="FileExtension" />
+      <Variable x:TypeArguments="x:String" Name="FileDate" />
+      <Variable x:TypeArguments="x:String" Name="DestFolder" />
+      <Variable x:TypeArguments="x:Boolean" Name="FolderExists" />
+      <Variable x:TypeArguments="x:String" Name="UserChoice" />
+      <Variable x:TypeArguments="x:String" Name="SelectedDate" />
+      <Variable x:TypeArguments="x:String" Name="ExtChoice" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:SelectFolder DisplayName="Select Target Folder" sap2010:WorkflowViewState.IdRef="SelectFolder_1" SelectedFolder="[TargetDirectory]" />
+    <If Condition="[Not String.IsNullOrEmpty(TargetDirectory)]" DisplayName="If Folder Selected" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Main Logic" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <ui:InputDialog Options="{x:Null}" DisplayName="Select File Type" sap2010:WorkflowViewState.IdRef="InputDialog_1" IsPassword="False" Label="Which file types do you want to organize?" OptionsString="All Files;PDF;TXT;DOCX;PNG;JPG;ZIP" Title="File Type Filter" TopMost="False">
+            <ui:InputDialog.Result>
+              <OutArgument x:TypeArguments="x:String">[ExtChoice]</OutArgument>
+            </ui:InputDialog.Result>
+          </ui:InputDialog>
+          <ui:InputDialog Options="{x:Null}" DisplayName="Select Date Mode" sap2010:WorkflowViewState.IdRef="InputDialog_2" IsPassword="False" Label="How would you like to segregate by date?" OptionsString="All Dates;Specific Date" Title="Date Filter" TopMost="False">
+            <ui:InputDialog.Result>
+              <OutArgument x:TypeArguments="x:String">[UserChoice]</OutArgument>
+            </ui:InputDialog.Result>
+          </ui:InputDialog>
+          <If Condition="[UserChoice = &quot;Specific Date&quot;]" DisplayName="Check If Specific Date" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Then>
+              <ui:InputDialog Options="{x:Null}" OptionsString="{x:Null}" DisplayName="Input Target Date" sap2010:WorkflowViewState.IdRef="InputDialog_3" IsPassword="False" Label="Enter date to filter by (YYYY-MM-DD):" Title="Target Date" TopMost="False">
+                <ui:InputDialog.Result>
+                  <OutArgument x:TypeArguments="x:String">[SelectedDate]</OutArgument>
+                </ui:InputDialog.Result>
+              </ui:InputDialog>
+            </If.Then>
+          </If>
+          <Assign DisplayName="Get All Files" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="s:String[]">[FileList]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="s:String[]">[Directory.GetFiles(TargetDirectory)]</InArgument>
+            </Assign.Value>
+          </Assign>
+          <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="For Each File" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[FileList]">
+            <ui:ForEach.Body>
+              <ActivityAction x:TypeArguments="x:String">
+                <ActivityAction.Argument>
+                  <DelegateInArgument x:TypeArguments="x:String" Name="file" />
+                </ActivityAction.Argument>
+                <Sequence DisplayName="Process File" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                  <Assign DisplayName="Extract File Date" sap2010:WorkflowViewState.IdRef="Assign_2">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[FileDate]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[System.IO.File.GetLastWriteTime(file).ToString("yyyy-MM-dd")]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Extract Extension" sap2010:WorkflowViewState.IdRef="Assign_3">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[FileExtension]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[Path.GetExtension(file).Replace(".","").ToUpper]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <If Condition="[(UserChoice = &quot;All Dates&quot; OrElse FileDate = SelectedDate) AndAlso (ExtChoice = &quot;All Files&quot; OrElse FileExtension = ExtChoice)]" DisplayName="Match Filters" sap2010:WorkflowViewState.IdRef="If_3">
+                    <If.Then>
+                      <Sequence DisplayName="Organize Matching File" sap2010:WorkflowViewState.IdRef="Sequence_1">
+                        <Assign DisplayName="Set Destination Path" sap2010:WorkflowViewState.IdRef="Assign_4">
+                          <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">[DestFolder]</OutArgument>
+                          </Assign.To>
+                          <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">[Path.Combine(TargetDirectory, FileDate, FileExtension)]</InArgument>
+                          </Assign.Value>
+                        </Assign>
+                        <ui:PathExists Resource="{x:Null}" DisplayName="Check Folder Exists" Exists="[FolderExists]" sap2010:WorkflowViewState.IdRef="PathExists_1" Path="[DestFolder]" PathType="Folder" />
+                        <If Condition="[Not FolderExists]" DisplayName="Create Missing Folder" sap2010:WorkflowViewState.IdRef="If_2">
+                          <If.Then>
+                            <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Create Folder" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="[DestFolder]" />
+                          </If.Then>
+                        </If>
+                        <ui:MoveFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[Path.Combine(DestFolder, Path.GetFileName(file))]" DisplayName="Move File" sap2010:WorkflowViewState.IdRef="MoveFile_1" Overwrite="True" Path="[file]" />
+                      </Sequence>
+                    </If.Then>
+                  </If>
+                </Sequence>
+              </ActivityAction>
+            </ui:ForEach.Body>
+          </ui:ForEach>
+          <ui:MessageBox Caption="{x:Null}" ChosenButton="{x:Null}" AutoCloseAfter="00:00:00" DisplayName="Finished Alert" sap2010:WorkflowViewState.IdRef="MessageBox_1" Text="[&quot;File organization completed successfully!&quot;]" />
+        </Sequence>
+      </If.Then>
+    </If>
+  </Sequence>
+</Activity>
